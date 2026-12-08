@@ -17,18 +17,15 @@ use quick_xml::reader::Reader;
 
 pub struct XmlParser;
 
-/// Decode a text event's bytes and expand its entity references.
+/// Expand the entity references of a text event.
 ///
-/// quick-xml 0.41 removed `BytesText::unescape`, which did both. Its
-/// replacement pair is used here in the same order and with the same
-/// `decode` step: 0.41 also offers `xml10_content`, which additionally
-/// normalises end-of-line sequences, and that would change what the corpus
-/// records for every fixture carrying CRLF.
-fn decode_and_unescape(e: &BytesText<'_>, context: &str) -> Result<String, ParseError> {
-    let decoded = e
-        .decode()
-        .map_err(|err| ParseError::Generic(format!("{context}: {err}")))?;
-    quick_xml::escape::unescape(&decoded)
+/// quick-xml 0.41 removed `BytesText::unescape`; 0.42 dropped the `decode`
+/// step that replaced it, because an event is `str` now and derefs to the text
+/// exactly as it appeared in the source. `xml10_content` is deliberately not
+/// used: it also normalises end-of-line sequences, and that would change what
+/// the corpus records for every fixture carrying CRLF.
+fn unescape_text(e: &BytesText<'_>, context: &str) -> Result<String, ParseError> {
+    quick_xml::escape::unescape(e)
         .map(|s| s.into_owned())
         .map_err(|err| ParseError::Generic(format!("{context}: {err}")))
 }
@@ -71,13 +68,13 @@ fn parse_xml_tree(input: &str, attr_prefix: char) -> Result<Vec<XmlNode>, ParseE
     loop {
         match reader.read_event() {
             Ok(Event::Start(e)) => {
-                let name = String::from_utf8_lossy(e.local_name().as_ref()).to_string();
+                let name = e.local_name().as_ref().to_string();
                 let mut attrs = Vec::new();
                 for attr in e.attributes() {
                     let attr =
                         attr.map_err(|e| ParseError::Generic(format!("XML attr error: {e}")))?;
-                    let key = String::from_utf8_lossy(attr.key.local_name().as_ref()).to_string();
-                    let val = String::from_utf8_lossy(&attr.value).to_string();
+                    let key = attr.key.local_name().as_ref().to_string();
+                    let val = attr.value.into_owned();
                     attrs.push((format!("{attr_prefix}{key}"), val));
                 }
                 stack.push((name, attrs, Vec::new()));
@@ -97,13 +94,13 @@ fn parse_xml_tree(input: &str, attr_prefix: char) -> Result<Vec<XmlNode>, ParseE
                 }
             }
             Ok(Event::Empty(e)) => {
-                let name = String::from_utf8_lossy(e.local_name().as_ref()).to_string();
+                let name = e.local_name().as_ref().to_string();
                 let mut attrs = Vec::new();
                 for attr in e.attributes() {
                     let attr =
                         attr.map_err(|e| ParseError::Generic(format!("XML attr error: {e}")))?;
-                    let key = String::from_utf8_lossy(attr.key.local_name().as_ref()).to_string();
-                    let val = String::from_utf8_lossy(&attr.value).to_string();
+                    let key = attr.key.local_name().as_ref().to_string();
+                    let val = attr.value.into_owned();
                     attrs.push((format!("{attr_prefix}{key}"), val));
                 }
                 let node = XmlNode::Element {
@@ -118,7 +115,7 @@ fn parse_xml_tree(input: &str, attr_prefix: char) -> Result<Vec<XmlNode>, ParseE
                 }
             }
             Ok(Event::Text(e)) => {
-                let text = decode_and_unescape(&e, "XML unescape error")?;
+                let text = unescape_text(&e, "XML unescape error")?;
                 let text = text.trim().to_string();
                 if !text.is_empty() {
                     let node = XmlNode::Text(text);
@@ -130,7 +127,7 @@ fn parse_xml_tree(input: &str, attr_prefix: char) -> Result<Vec<XmlNode>, ParseE
                 }
             }
             Ok(Event::Comment(e)) => {
-                let text = decode_and_unescape(&e, "XML comment unescape error")?;
+                let text = unescape_text(&e, "XML comment unescape error")?;
                 let text = text.trim().to_string();
                 let node = XmlNode::Comment(text);
                 if let Some(parent) = stack.last_mut() {
@@ -140,7 +137,7 @@ fn parse_xml_tree(input: &str, attr_prefix: char) -> Result<Vec<XmlNode>, ParseE
                 }
             }
             Ok(Event::CData(e)) => {
-                let text = String::from_utf8_lossy(e.as_ref()).trim().to_string();
+                let text = e.trim().to_string();
                 if !text.is_empty() {
                     let node = XmlNode::Text(text);
                     if let Some(parent) = stack.last_mut() {

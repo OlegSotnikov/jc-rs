@@ -17,8 +17,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 regex = "1"
 csv = "1"
-serde-saphyr = "1"
-quick-xml = { version = "0.41", features = ["serialize"] }
+serde-saphyr = "2"
+quick-xml = { version = "0.42", features = ["serialize"] }
 toml = "1"
 inventory = "0.3"
 plist = "1"
