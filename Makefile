@@ -107,7 +107,7 @@ site-wasm: ## build the wasm bundle the website's converter runs on
 	@echo "website/public/wasm updated ($$(du -h website/public/wasm/jc-rs_bg.wasm | cut -f1))"
 
 .PHONY: site-data
-site-data: build ## regenerate the website's parser dataset from this repo
+site-data: build ## regenerate the website's datasets (parsers, coverage, benchmarks) from this repo
 	TZ=PST8PDT python3 website/scripts/build-data.py
 
 .PHONY: site

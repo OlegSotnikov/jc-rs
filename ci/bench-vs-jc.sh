@@ -94,9 +94,9 @@ row '`csv`, 10,000 rows'                 7 --csv           "$WORK/rows.csv"     
 row '`pkg-index-deb`, 1.5 MB'            5 --pkg-index-deb tests/fixtures/generic/pkg-index-deb.out       'pkg-index-deb' '1.5 MB'
 
 # --- the same run, as data ----------------------------------------------------
-# `website/src/data/` is generated, never edited, and this is the one file in it
-# that build-data.py does not produce: it needs a jc to race against.
-OUT=website/src/data/benchmarks.json
+# Beside the two charts drawn from it (docs/bench-*.svg). The website takes its
+# copy through `make site-data`, as it takes every other number from this repo.
+OUT=docs/bench.json
 
 # Which binary was timed, because it is not always the same one. `make build`
 # produces a glibc binary; the Linux artifacts on the releases page are static

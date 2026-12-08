@@ -77,8 +77,9 @@ reported but not tested: oracle_reject=9 unmapped=149 no_input=18
 One harness times both sides on the same inputs, one process per run, fastest of
 5 to 15: [`ci/bench-vs-jc.sh`](ci/bench-vs-jc.sh), against jc 1.25.7 on Python
 3.12, Linux x86-64. `make bench-vs-jc` reruns it on your machine and rewrites
-both the chart and the [dataset](website/src/data/benchmarks.json) the site
-reads, so every figure here traces back to a run of that script.
+both the chart and the [dataset](docs/bench.json) it is drawn from, which is
+also what the chart on jc-rs.com shows, so every figure here traces back to a
+run of that script.
 
 The binary it times is the one the releases page hands you: the static musl
 build, which links mimalloc because musl's own allocator costs up to 2.2× on

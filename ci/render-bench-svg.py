@@ -22,7 +22,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DATA = ROOT / "website/src/data/benchmarks.json"
+DATA = ROOT / "docs/bench.json"
 
 THEMES = {
     "light": {
