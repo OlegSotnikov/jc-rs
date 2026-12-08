@@ -1,15 +1,17 @@
-# Keeps the three dependency sets current without anyone remembering to look.
+# Keeps the two dependency sets on this mirror current without anyone
+# remembering to look. (The website is not on GitHub: it lives, with its npm
+# dependencies, in the GitLab original only.)
 #
-# The CI `advisories` and `website` jobs tell you when something is already
-# wrong; this is what stops it getting wrong. Both are needed: an advisory
+# The CI `advisories` job tells you when something is already wrong; this is
+# what stops it getting wrong. Both are needed: an advisory
 # check finds the vulnerability you have, Dependabot removes the year of drift
 # that made it likely.
 #
 # Grouped so a week produces a handful of reviewable pull requests instead of
-# forty. Majors stay separate, because those are the ones that need a person:
-# TypeScript 7 and ESLint 10 are both released and both currently break
-# `typescript-eslint`, which is exactly the call an automated merge should not
-# be making.
+# forty. Majors stay separate, because those are the ones that need a person.
+#
+# GitHub is a mirror: a pull request here is a report, never a merge. Land the
+# change on the GitLab original; the mirror job brings it back.
 version: 2
 
 updates:
@@ -21,25 +23,6 @@ updates:
     groups:
       cargo-minor-and-patch:
         update-types: [minor, patch]
-
-  - package-ecosystem: npm
-    directory: /website
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      npm-minor-and-patch:
-        update-types: [minor, patch]
-    ignore:
-      # Both majors are out and both break typescript-eslint, which
-      # eslint-config-next depends on: TS 7 is refused outright and ESLint 10
-      # fails on a scope-manager API it no longer has. Proposing them weekly is
-      # noise until typescript-eslint catches up — delete these entries when it
-      # does.
-      - dependency-name: typescript
-        versions: [">=7"]
-      - dependency-name: eslint
-        versions: [">=10"]
 
   # The workflows pin third-party actions to commit SHAs, which is what keeps a
   # compromised tag from publishing under our name — and also what makes them

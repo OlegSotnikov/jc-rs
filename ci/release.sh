@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Cut a release: bump the version everywhere, commit, tag, push.
 #
-# Pushing the tag is what publishes. GitHub Release, crates.io, Docker Hub,
-# the Homebrew tap and npm all fire from it and none of them stops to ask.
+# Pushing the tag is what publishes. The GitLab tag pipeline (.gitlab-ci.yml,
+# "Release") puts out the GitHub Release, the crates, npm and Docker Hub, and
+# none of them stops to ask.
 # So everything that could make the release wrong is checked here, before the
 # tag exists, while it still costs nothing to fix.
 #
@@ -93,5 +94,5 @@ git commit -aqm "Release $TAG"
 git tag -a "$TAG" -m "$TAG"
 git push -q origin master "$TAG"
 
-echo "pushed $TAG; release and publish-crates are running:"
-echo "  https://github.com/OlegSotnikov/jc-rs/actions"
+echo "pushed $TAG; the release pipeline is running:"
+echo "  https://gitlab.appmaster.io/appmaster/jc-rs/-/pipelines"
